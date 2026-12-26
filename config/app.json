@@ -1,6 +1,9 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
-  "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "appName": "zeyzey",
+  "packageName": "com.zey",
+  "orientation": "portrait",
+  "permissions": [
+    "camera",
+    "vibrate"
+  ]
 }

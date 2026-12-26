@@ -1,11 +1,80 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mini GTA</title>
+<style>
+ body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
+ canvas{background:#2e7d32;display:block;margin:10px auto;border:3px solid #fff;border-radius:10px;touch-action:none}
+ .btn{width:60px;height:60px;font-size:24px;margin:3px;border-radius:50%;border:none;background:#333;color:#fff}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
-</body>
-</html>
+<body>
+<h2>🚗 MINI GTA</h2>
+<p>💰 Duit: <span id="duit">0</span> | ⭐ Wanted: <span id="bintang">0</span> | ❤️ Nyawa: <span id="nyawa">100</span></p>
+<canvas id="game" width="360" height="420"></canvas>
+<div>
+ <button class="btn" ontouchstart="keys.up=1" ontouchend="keys.up=0">⬆️</button><br>
+ <button class="btn" ontouchstart="keys.left=1" ontouchend="keys.left=0">⬅️</button>
+ <button class="btn" ontouchstart="keys.down=1" ontouchend="keys.down=0">⬇️</button>
+ <button class="btn" ontouchstart="keys.right=1" ontouchend="keys.right=0">➡️</button>
+</div>
+
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');
+let keys={},duit=0,nyawa=100;
+let mobil={x:170,y:350,s:4};
+let polisi={x:170,y:50,s:2.2};
+let uang={x:Math.random()*320+20,y:Math.random()*380+20};
+let gedung=[{x:20,y:20},{x:280,y:20},{x:20,y:300},{x:280,y:300},{x:140,y:160}];
+
+document.addEventListener('keydown',e=>{
+ if(e.key=='ArrowUp'||e.key=='w')keys.up=1;
+ if(e.key=='ArrowDown'||e.key=='s')keys.down=1;
+ if(e.key=='ArrowLeft'||e.key=='a')keys.left=1;
+ if(e.key=='ArrowRight'||e.key=='d')keys.right=1;
+});
+document.addEventListener('keyup',e=>{
+ if(e.key=='ArrowUp'||e.key=='w')keys.up=0;
+ if(e.key=='ArrowDown'||e.key=='s')keys.down=0;
+ if(e.key=='ArrowLeft'||e.key=='a')keys.left=0;
+ if(e.key=='ArrowRight'||e.key=='d')keys.right=0;
+});
+
+function loop(){
+ // jalan
+ x.fillStyle='#2e7d32';x.fillRect(0,0,360,420);
+ x.fillStyle='#444';x.fillRect(130,0,100,420);x.fillRect(0,170,360,80);
+ x.strokeStyle='yellow';x.setLineDash([15,15]);
+ x.beginPath();x.moveTo(180,0);x.lineTo(180,420);x.stroke();
+ x.beginPath();x.moveTo(0,210);x.lineTo(360,210);x.stroke();x.setLineDash([]);
+
+ // gedung
+ x.font='40px Arial';
+ gedung.forEach(g=>x.fillText('🏢',g.x,g.y+40));
+
+ // gerak mobil
+ if(keys.up)mobil.y-=mobil.s;
+ if(keys.down)mobil.y+=mobil.s;
+ if(keys.left)mobil.x-=mobil.s;
+ if(keys.right)mobil.x+=mobil.s;
+ mobil.x=Math.max(0,Math.min(330,mobil.x));
+ mobil.y=Math.max(0,Math.min(390,mobil.y));
+
+ // polisi ngejar, makin banyak duit makin cepet
+ polisi.s=2.2+duit/500;
+ if(polisi.x<mobil.x)polisi.x+=polisi.s;
+ if(polisi.x>mobil.x)polisi.x-=polisi.s;
+ if(polisi.y<mobil.y)polisi.y+=polisi.s;
+ if(polisi.y>mobil.y)polisi.y-=polisi.s;
+
+ // ambil duit
+ if(Math.abs(mobil.x-uang.x)<30 && Math.abs(mobil.y-uang.y)<30){
+   duit+=100;
+   uang={x:Math.random()*320+20,y:Math.random()*380+20};
+ }
+ // ketabrak polisi
+ if(Math.abs(mobil.x-polisi.x)<25 && Math.abs(mobil.y-polisi.y)<25){
+   nyawa-=1;
+   if(nyawa<=0){alert('🚔 KETANGKAP POLISI! Duit kamu
